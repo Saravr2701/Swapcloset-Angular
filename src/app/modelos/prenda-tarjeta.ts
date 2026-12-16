@@ -4,4 +4,6 @@ export interface PrendaTarjeta {
   marca: string;
   talla: string;
   fotoPrincipal: string;
+  permiteIntercambio: boolean;
+  permitePrestamo: boolean;
 }

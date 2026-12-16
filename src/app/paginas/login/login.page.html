@@ -60,12 +60,13 @@
         <div class="formulario">
 
           <div class="campo">
-            <label for="correo-login">
-              Correo electrónico
+            <label for="usuario-login">
+              Nombre de usuario
             </label>
             <input
-              id="correo-login"
-              type="email">
+              id="usuario-login"
+              type="text"
+              [(ngModel)]="datos.nombreUsu">
           </div>
 
           <div class="campo">
@@ -74,13 +75,19 @@
             </label>
             <input
               id="contrasena-login"
-              type="password">
+              type="password"
+              [(ngModel)]="datos.contrasena">
           </div>
+
+          @if (error()) {
+            <p class="mensaje-error">{{ error() }}</p>
+          }
 
           <button
             type="button"
             class="boton-continuar"
-            routerLink="/tabs/iniciotodo">
+            (click)="entrar()"
+            [disabled]="entrando()">
             Continuar
           </button>
 

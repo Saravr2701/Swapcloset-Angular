@@ -1,5 +1,8 @@
-import { Component } from '@angular/core';
-import { RouterLink } from '@angular/router';
+import { Component, inject, signal } from '@angular/core';
+import { Router, RouterLink } from '@angular/router';
+import { FormsModule } from '@angular/forms';
+import { AuthService } from '../../servicios/auth.service';
+import { LoginRequest } from '../../modelos/auth';
 
 import {
   IonContent,
@@ -17,10 +20,22 @@ import { logoApple, logoGoogle } from 'ionicons/icons';
   imports: [
     IonContent,
     IonIcon,
-    RouterLink
+    RouterLink,
+    FormsModule
   ]
 })
 export class LoginPage {
+  private authService = inject(AuthService);
+  private router = inject(Router);
+
+  datos: LoginRequest = {
+    nombreUsu: '',
+    contrasena: ''
+  };
+
+  error = signal('');
+  entrando = signal(false);
+
   //Creamos una variable que solo va a poder adoptar un valor entre los tres posibles, la usamos en el html. El = '' indica su valor inicial
   pantalla: 'bienvenida' | 'iniciosesion' | 'registro' = 'bienvenida';
 
@@ -30,9 +45,24 @@ export class LoginPage {
 
   //Funcion para cambiar la pantalla (la funcion cambia el valor en una nueva variable y luego pasa su valor a la variable del ts)
   cambiarPantalla(
-    nuevaPantalla: 'bienvenida' | 'iniciosesion' | 'registro'
-  ) {
-    this.pantalla = nuevaPantalla;
+    nuevaPantalla: 'bienvenida' | 'iniciosesion' | 'registro') {this.pantalla = nuevaPantalla;
+  }
+
+  entrar() {
+    this.entrando.set(true);
+    this.error.set('');
+
+    this.authService.login(this.datos).subscribe({
+      next: respuesta => {
+        this.authService.guardarToken(respuesta.token);
+        this.entrando.set(false);
+        this.router.navigateByUrl('/tabs/iniciotodo', {replaceUrl: true});
+      },
+      error: () => {
+        this.entrando.set(false);
+        this.error.set('Usuario o contraseña incorrectos');
+      }
+    });
   }
 
 }
