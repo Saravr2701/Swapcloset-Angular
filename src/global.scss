@@ -51,3 +51,19 @@ html, body, ion-app, * {
 ion-title, h1, h2, h3, h4 {
   font-weight: 400 !important;
 }
+
+ion-modal.aviso-registro {
+  --width: 90%;
+  --max-width: 360px;
+  --height: fit-content;
+  --min-height: 0;
+  --border-radius: 24px;
+  --background: #ffffff;
+  --backdrop-opacity: 0.5;
+  --box-shadow: 0 8px 30px rgba(0, 0, 0, 0.15);
+}
+
+ion-modal.aviso-registro::part(content) {
+  height: fit-content;
+  overflow: hidden;
+}

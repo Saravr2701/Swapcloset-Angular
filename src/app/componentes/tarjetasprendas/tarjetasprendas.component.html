@@ -1,6 +1,4 @@
-<a class="tarjeta-prenda"
-   [routerLink]="['/tabs/detalleprenda', obtenerId()]">
-
+<a class="tarjeta-prenda" role="button" tabindex="0" (click)="abrirPrenda()" (keydown.enter)="abrirPrenda()">
   <div class="foto">
     <img [src]="obtenerFoto()" [alt]="prenda().titulo">
 

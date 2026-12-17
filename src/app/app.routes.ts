@@ -1,4 +1,5 @@
 import { Routes } from '@angular/router';
+import { authGuard } from './guards/auth.guard';
 
 export const routes: Routes = [
   {
@@ -25,7 +26,8 @@ export const routes: Routes = [
       },
       {
         path: 'perfil',
-        loadComponent: () => import('./paginas/perfil/perfil.page').then( m => m.PerfilPage)
+        canActivate: [authGuard],
+        loadComponent: () => import('./paginas/perfil/perfil.page').then(m => m.PerfilPage)
       },
       {
         path: 'iniciotodo',
@@ -45,14 +47,17 @@ export const routes: Routes = [
       },
       {
         path: 'chats',
+        canActivate: [authGuard],
         loadComponent: () => import('./paginas/chats/chats.page').then(m => m.ChatsPage)
       },
       {
         path: 'conversacion/:id',
+        canActivate: [authGuard],
         loadComponent: () => import('./paginas/conversacion/conversacion.page').then( m => m.ConversacionPage)
       },
       {
         path: 'anadirprendas',
+        canActivate: [authGuard],
         loadComponent: () => import('./paginas/anadirprendas/anadirprendas.page').then( m => m.AnadirprendasPage)
       },
       {
@@ -61,10 +66,12 @@ export const routes: Routes = [
       },
       {
         path: 'ajustes',
+        canActivate: [authGuard],
         loadComponent: () => import('./paginas/ajustes/ajustes.page').then( m => m.AjustesPage)
       },
       {
         path: 'recordatorios',
+        canActivate: [authGuard],
         loadComponent: () => import('./paginas/recordatorios/recordatorios.page').then( m => m.RecordatoriosPage)
       },
       {
@@ -77,38 +84,46 @@ export const routes: Routes = [
       },
       {
         path: 'publicado',
+        canActivate: [authGuard],
         loadComponent: () => import('./paginas/publicado/publicado.page').then( m => m.PublicadoPage)
       },
       {
         path: 'detalleprenda/:id',
+        canActivate: [authGuard],
         loadComponent: () =>
           import('./paginas/detalleprenda/detalleprenda.page')
             .then(m => m.DetalleprendaPage)
       },
       {
         path: 'solicitarprenda/:id',
+        canActivate: [authGuard],
         loadComponent: () => import('./paginas/solicitarprenda/solicitarprenda.page').then(m => m.SolicitarprendaPage)
       },
       {
         path: 'tarjetaseditarprendas/:id',
+        canActivate: [authGuard],
         loadComponent: () => import('./paginas/tarjetaseditarprendas/tarjetaseditarprendas.page').then(m => m.TarjetaseditarprendasPage)
       },
       {
         path: 'perfilusuarios/:id',
+        canActivate: [authGuard],
         loadComponent: () => import('./paginas/perfilusuarios/perfilusuarios.page').then( m => m.PerfilusuariosPage)
       },
     ]
   },
   {
     path: 'conversacion',
+    canActivate: [authGuard],
     loadComponent: () => import('./paginas/conversacion/conversacion.page').then( m => m.ConversacionPage)
   },
   {
     path: 'recordatorios',
+    canActivate: [authGuard],
     loadComponent: () => import('./paginas/recordatorios/recordatorios.page').then( m => m.RecordatoriosPage)
   },
   {
     path: 'pantallaexito',
+    canActivate: [authGuard],
     loadComponent: () => import('./paginas/pantallaexito/pantallaexito.page').then( m => m.PantallaexitoPage)
   },
   {

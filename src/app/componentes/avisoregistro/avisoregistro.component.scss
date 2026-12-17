@@ -1,0 +1,88 @@
+:host {
+  display: block;
+  position: relative;
+  width: 100%;
+  height: fit-content;
+}
+
+.aviso {
+  position: relative;
+  background: var(--ion-color-fondo-categorias);
+  border-radius: 24px;
+  padding: 32px 24px 24px;
+  text-align: center;
+  color: var(--ion-color-texto-tarjetas);
+}
+
+.cerrar {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  background: transparent;
+  color: var(--ion-color-texto-claro);
+  font-size: 24px;
+  cursor: pointer;
+}
+
+.icono {
+  width: 65px;
+  height: 65px;
+  margin: 0 auto 20px;
+  border-radius: 50%;
+  background: var(--ion-color-fondo-categorias);
+  color: var(--app-acento);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  ion-icon {
+    font-size: 32px;
+  }
+}
+
+h2 {
+  font-size: 25px;
+  font-weight: normal;
+  margin: 0 0 16px;
+}
+
+p {
+  font-size: 15px;
+  color: var(--ion-color-texto-tarjetas);
+  line-height: 1.5;
+  margin: 0 0 24px;
+}
+
+.botones {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.botones button {
+  width: 100%;
+  min-height: 46px;
+  border-radius: 25px;
+  font-size: 16px;
+  font-family: inherit;
+  cursor: pointer;
+}
+
+.iniciar-sesion {
+  background: var(--app-acento);
+  color: var(--ion-color-fondo-categorias);
+  border: none;
+}
+
+.registrarse {
+  background: var(--ion-color-fondo-categorias);
+  color: var(--app-acento);
+  border: 1.5px solid var(--app-acento);
+}
+
+.invitado {
+  background: transparent;
+  color: var(--ion-color-texto-claro);
+  border: none;
+  font-size: 14px !important;
+}

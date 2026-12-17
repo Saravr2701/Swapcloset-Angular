@@ -1,17 +1,22 @@
-import { Component, input } from '@angular/core';
-import { RouterLink } from '@angular/router';
+import { Component, input, inject } from '@angular/core';
+import { Router } from '@angular/router';
 import { Prenda } from '../../datos/catalogoprendas';
 import { PrendaTarjeta } from '../../modelos/prenda-tarjeta';
+import { AuthService } from '../../servicios/auth.service';
+import { AvisoregistroService } from '../../servicios/avisoregistro.service';
 
 @Component({
   selector: 'app-tarjetasprendas',
   templateUrl: './tarjetasprendas.component.html',
   styleUrls: ['./tarjetasprendas.component.scss'],
   standalone: true,
-  imports: [RouterLink]
+  imports: []
 })
 export class TarjetasprendasComponent {
-  //Creamos una variable en la que es obliagtorio introducir una prenda (la prenda que mostraremos)
+  private authService = inject(AuthService);
+  private avisoregistroService = inject(AvisoregistroService);
+  private router = inject(Router);
+
   prenda = input.required<Prenda | PrendaTarjeta>();
 
   obtenerId(): number | string {
@@ -58,5 +63,13 @@ export class TarjetasprendasComponent {
     }
 
     return '';
+  }
+
+  abrirPrenda() {
+    if (this.authService.logueado()) {
+      this.router.navigate(['/tabs/detalleprenda', this.obtenerId()]);
+    } else {
+      this.avisoregistroService.mostrarAviso();
+    }
   }
 }

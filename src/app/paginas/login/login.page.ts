@@ -1,5 +1,5 @@
 import { Component, inject, signal } from '@angular/core';
-import { Router, RouterLink } from '@angular/router';
+import { Router, RouterLink, ActivatedRoute } from '@angular/router';
 import { FormsModule } from '@angular/forms';
 import { AuthService } from '../../servicios/auth.service';
 import { LoginRequest } from '../../modelos/auth';
@@ -27,6 +27,7 @@ import { logoApple, logoGoogle } from 'ionicons/icons';
 export class LoginPage {
   private authService = inject(AuthService);
   private router = inject(Router);
+  private route = inject(ActivatedRoute);
 
   datos: LoginRequest = {
     nombreUsu: '',
@@ -40,7 +41,17 @@ export class LoginPage {
   pantalla: 'bienvenida' | 'iniciosesion' | 'registro' = 'bienvenida';
 
   constructor() {
-    addIcons({ logoApple,logoGoogle });
+    addIcons({ logoApple, logoGoogle });
+
+    this.route.queryParamMap.subscribe(params => {
+      const pantalla = params.get('pantalla');
+
+      if (pantalla === 'iniciosesion' || pantalla === 'registro') {
+        this.cambiarPantalla(pantalla);
+      } else {
+        this.cambiarPantalla('bienvenida');
+      }
+    });
   }
 
   //Funcion para cambiar la pantalla (la funcion cambia el valor en una nueva variable y luego pasa su valor a la variable del ts)
@@ -65,4 +76,10 @@ export class LoginPage {
     });
   }
 
+  entrarComoInvitado() {
+    this.authService.cerrarSesion();
+    this.router.navigateByUrl('/tabs/iniciotodo', {
+      replaceUrl: true
+    });
+  }
 }
