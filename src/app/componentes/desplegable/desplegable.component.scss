@@ -1,0 +1,85 @@
+:host {
+  display: block;
+  width: 100%;
+  min-width: 0;
+}
+
+.desplegable {
+  position: relative;
+  width: 100%;
+}
+
+.desplegable.abierto {
+  z-index: 100;
+}
+
+.selector {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 5px;
+  width: 100%;
+  min-height: 20px;
+  padding: 0 0 3px;
+  border: none;
+  border-bottom: 1px solid var(--ion-color-texto-tarjetas);
+  background: transparent;
+  color: var(--ion-color-texto-tarjetas);
+  font-family: inherit;
+  font-size: 13px;
+  text-align: left;
+  cursor: pointer;
+
+  span {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  ion-icon {
+    font-size: 12px;
+    flex-shrink: 0;
+  }
+}
+
+.abierto .selector {
+  border-bottom-color: var(--app-acento);
+}
+
+.opciones {
+  position: absolute;
+  top: calc(100% + 5px);
+  left: 0;
+  width: 100%;
+  max-height: 220px;
+  overflow-y: auto;
+  box-sizing: border-box;
+  background: var(--ion-background-color);
+  border: 1px solid rgba(128, 128, 128, 0.25);
+  border-radius: 12px;
+  box-shadow: 0 5px 15px rgba(0, 0, 0, 0.15);
+  padding: 5px 10px;
+}
+
+.opcion {
+  display: block;
+  width: 100%;
+  padding: 9px 2px;
+  border: none;
+  border-bottom: 1px solid rgba(128, 128, 128, 0.15);
+  background: transparent;
+  color: var(--ion-color-texto-tarjetas);
+  font-family: inherit;
+  font-size: 13px;
+  text-align: left;
+  cursor: pointer;
+
+  &:last-child {
+    border-bottom: none;
+  }
+
+  &:hover,
+  &.seleccionada {
+    color: var(--app-acento);
+  }
+}
