@@ -1,16 +1,18 @@
 import { Component } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import {IonContent, IonHeader, IonIcon, IonToolbar} from '@ionic/angular';
-import { imageOutline } from 'ionicons/icons';
+import {IonContent, IonHeader, IonIcon, IonToolbar, ModalController} from '@ionic/angular';
+import { imageOutline, closeOutline } from 'ionicons/icons';
 import { addIcons } from 'ionicons';
-import {RouterLink} from "@angular/router";
+import {RouterLink, Router} from "@angular/router";
 import { CrearPrenda } from '../../modelos/crear-prenda';
 import { PrendaService } from '../../servicios/prenda.service';
-import { inject, OnInit  } from '@angular/core';
+import { inject, OnInit, OnDestroy  } from '@angular/core';
 import { Categoria } from '../../modelos/categoria';
 import { CategoriaService } from '../../servicios/categoria.service';
 import { DesplegableComponent } from '../../componentes/desplegable/desplegable.component';
+import { firstValueFrom } from 'rxjs';
+import { PublicadoComponent } from '../../componentes/publicado/publicado.component';
 
 @Component({
   selector: 'app-anadirprendas',
@@ -27,14 +29,28 @@ import { DesplegableComponent } from '../../componentes/desplegable/desplegable.
     DesplegableComponent
   ]
 })
-export class AnadirprendasPage implements OnInit {
+export class AnadirprendasPage implements OnInit, OnDestroy {
   private prendaService = inject(PrendaService);
+  private router = inject(Router);
+  private modalController = inject(ModalController);
 
   //Creamos un array vacio para almacenar si la prenda será prestamo, intercambio o ambas
   tiposSeleccionados: string[] = [];
+  fotos: File[] = [];
+  vistasPrevias: string[] = [];
+
+  maxFotos = 5;
+  errorFotos = '';
+  indicePrincipal = 0;
+
+  publicando = false;
+  errorPublicacion = '';
+
+  idPrendaBorrador: number | null = null;
+  fotosSubidas = 0;
 
   constructor() {
-    addIcons({ imageOutline });
+    addIcons({ imageOutline, closeOutline });
   }
 
   tallas = [
@@ -73,6 +89,12 @@ export class AnadirprendasPage implements OnInit {
 
   ngOnInit() {
     this.cargarCategorias();
+  }
+
+  ngOnDestroy() {
+    for (const url of this.vistasPrevias) {
+      URL.revokeObjectURL(url);
+    }
   }
 
   //Recibe el parámetro del botón pulsado
@@ -129,5 +151,206 @@ export class AnadirprendasPage implements OnInit {
       valor: categoria.idCategoria,
       nombre: categoria.nombre
     }));
+  }
+
+  seleccionarFotos(evento: Event) {
+    const input = evento.target as HTMLInputElement;
+
+    if (!input.files) {
+      return;
+    }
+
+    this.errorFotos = '';
+
+    for (const archivo of Array.from(input.files)) {
+      if (this.fotos.length >= this.maxFotos) {
+        this.errorFotos = 'Puedes añadir un máximo de 5 fotografías';
+        break;
+      }
+
+      if (!['image/jpeg', 'image/png'].includes(archivo.type)) {
+        this.errorFotos = 'Solo se permiten imágenes JPG y PNG';
+        continue;
+      }
+
+      if (archivo.size > 5 * 1024 * 1024) {
+        this.errorFotos = 'Cada fotografía debe pesar menos de 5 MB';
+        continue;
+      }
+
+      this.fotos.push(archivo);
+
+      this.vistasPrevias.push(URL.createObjectURL(archivo));
+    }
+    input.value = '';
+  }
+
+  eliminarFoto(indice: number) {
+    URL.revokeObjectURL(this.vistasPrevias[indice]);
+
+    this.fotos.splice(indice, 1);
+    this.vistasPrevias.splice(indice, 1);
+    this.errorFotos = '';
+
+    if (indice === this.indicePrincipal) {
+      this.indicePrincipal = 0;
+    } else if (indice < this.indicePrincipal) {
+      this.indicePrincipal--;
+    }
+
+    this.errorFotos = '';
+  }
+
+  establecerPrincipal(indice: number) {
+    this.indicePrincipal = indice;
+  }
+
+  validarFormulario(): boolean {
+    this.errorPublicacion = '';
+
+    if (this.fotos.length === 0) {
+      this.errorPublicacion = 'Debes añadir al menos una fotografía';
+      return false;
+    }
+
+    if (!this.datos.titulo.trim()) {
+      this.errorPublicacion = 'Introduce el nombre del artículo';
+      return false;
+    }
+
+    if (!this.datos.talla) {
+      this.errorPublicacion = 'Selecciona una talla';
+      return false;
+    }
+
+    if (this.datos.idCategoria <= 0) {
+      this.errorPublicacion = 'Selecciona una categoría';
+      return false;
+    }
+
+    if (!this.datos.marca) {
+      this.errorPublicacion = 'Selecciona una marca';
+      return false;
+    }
+
+    if (!this.datos.color) {
+      this.errorPublicacion = 'Selecciona un color';
+      return false;
+    }
+
+    if (!this.datos.condicion) {
+      this.errorPublicacion = 'Selecciona el estado de la prenda';
+      return false;
+    }
+
+    if (!this.datos.permitePrestamo &&
+      !this.datos.permiteIntercambio) {
+
+      this.errorPublicacion = 'Selecciona al menos un tipo de anuncio';
+      return false;
+    }
+
+    if (!this.datos.descripcion.trim()) {
+      this.errorPublicacion = 'Introduce una descripción';
+      return false;
+    }
+
+    return true;
+  }
+
+  obtenerFotosOrdenadas(): File[] {
+    const fotosOrdenadas = [...this.fotos];
+
+    const fotoPrincipal = fotosOrdenadas.splice(this.indicePrincipal, 1)[0];
+
+    fotosOrdenadas.unshift(fotoPrincipal);
+
+    return fotosOrdenadas;
+  }
+
+  async publicarPrenda() {
+    if (this.publicando) {
+      return;
+    }
+
+    if (!this.validarFormulario()) {
+      return;
+    }
+
+    this.publicando = true;
+
+    try {
+      if (this.idPrendaBorrador === null) {
+        this.idPrendaBorrador = await firstValueFrom(this.prendaService.crearPrenda(this.datos));
+      }
+
+      const fotosOrdenadas = this.obtenerFotosOrdenadas();
+
+      for (let i = this.fotosSubidas; i < fotosOrdenadas.length; i++) {
+        await firstValueFrom(
+          this.prendaService.subirFoto(this.idPrendaBorrador, fotosOrdenadas[i])
+        );
+        this.fotosSubidas++;
+      }
+
+      await firstValueFrom(this.prendaService.publicarPrenda(this.idPrendaBorrador));
+
+      this.limpiarFormulario();
+
+      await this.mostrarPublicado();
+    } catch (error) {
+      console.error('Error al publicar la prenda:', error);
+
+      this.errorPublicacion = 'No se ha podido completar la publicación. Inténtalo de nuevo';
+
+    } finally {
+      this.publicando = false;
+    }
+  }
+
+  limpiarFormulario() {
+    this.datos = {
+      titulo: '',
+      descripcion: '',
+      marca: '',
+      talla: '',
+      condicion: '',
+      permiteIntercambio: false,
+      permitePrestamo: false,
+      color: '',
+      idCategoria: 0
+    };
+
+    this.tiposSeleccionados = [];
+
+    for (const url of this.vistasPrevias) {
+      URL.revokeObjectURL(url);
+    }
+
+    this.fotos = [];
+    this.vistasPrevias = [];
+    this.indicePrincipal = 0;
+
+    this.errorFotos = '';
+    this.errorPublicacion = '';
+
+    this.idPrendaBorrador = null;
+    this.fotosSubidas = 0;
+  }
+
+  async mostrarPublicado() {
+    const modal = await this.modalController.create({
+      component: PublicadoComponent,
+      cssClass: 'aviso-publicado',
+      backdropDismiss: true
+    });
+
+    await modal.present();
+
+    const { role } = await modal.onDidDismiss();
+
+    if (role === 'inicio') {
+      await this.router.navigate(['/tabs/iniciotodo']);
+    }
   }
 }

@@ -1,4 +1,4 @@
-import { Component, inject, OnInit, signal } from '@angular/core';import { CommonModule } from '@angular/common';
+import { Component, inject, signal } from '@angular/core';import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import {IonContent, IonSpinner} from '@ionic/angular';
 import { TarjetasprendasComponent } from '../../componentes/tarjetasprendas/tarjetasprendas.component';
@@ -21,7 +21,7 @@ import { PrendaTarjeta } from '../../modelos/prenda-tarjeta';
   ]
 })
 
-export class IniciotodoPage implements OnInit {
+export class IniciotodoPage {
 
   private prendaService = inject(PrendaService);
 
@@ -29,7 +29,7 @@ export class IniciotodoPage implements OnInit {
   cargando = signal(true);
   error = signal('');
 
-  ngOnInit() {
+  ionViewWillEnter() {
     this.cargar();
   }
 

@@ -7,19 +7,80 @@
 <ion-content [fullscreen]="true" class="contenido-anadir">
 
   <div class="formulario-prenda">
-    <!-- Usamos label para hacer que sea una zona pulsable -->
-    <label class="zona-foto" for="foto-prenda">
-      <input type="file" id="foto-prenda" accept="image/*" multiple hidden>
-      <div class="contenido-foto">
-        <div class="circulo-camara">
-          <ion-icon name="image-outline"></ion-icon>
+    <fieldset class="campos-formulario" [disabled]="publicando || idPrendaBorrador !== null">
+    <input type="file" id="foto-prenda" accept="image/jpeg,image/png" (change)="seleccionarFotos($event)" multiple hidden>
+
+    @if (fotos.length < maxFotos) {
+      <label class="zona-foto" [class.zona-reducida]="fotos.length > 0" for="foto-prenda">
+
+        <div class="contenido-foto">
+
+          <div class="circulo-camara">
+            <ion-icon name="image-outline"></ion-icon>
+          </div>
+
+          <p>Pulsa para añadir fotografías</p>
+
+          @if (fotos.length === 0) {
+            <span>
+              Muestra la parte delantera, trasera, detalles, etc.
+            </span>
+          } @else {
+            <span>
+          {{ fotos.length }} de {{ maxFotos }} fotografías
+        </span>
+          }
         </div>
-        <p>Pulsa para añadir una foto</p>
-        <span>
-      Muestra la parte delantera, trasera, detalles, etc.
-    </span>
+      </label>
+
+    }
+
+    @if (vistasPrevias.length > 0) {
+
+      <div class="galeria-fotos">
+        @for (foto of vistasPrevias; track foto; let i = $index) {
+
+          <div class="tarjeta-foto">
+            <div class="imagen-foto"
+                 [class.foto-principal]="i === indicePrincipal">
+
+              <button
+                type="button"
+                class="seleccionar-foto"
+                [attr.aria-pressed]="i === indicePrincipal"
+                aria-label="Establecer como fotografía principal"
+                (click)="establecerPrincipal(i)">
+
+                <img [src]="foto" alt="Fotografía de la prenda">
+              </button>
+
+              <button
+                type="button"
+                class="eliminar-foto"
+                aria-label="Eliminar fotografía"
+                (click)="eliminarFoto(i)">
+
+                <ion-icon name="close-outline"></ion-icon>
+              </button>
+            </div>
+
+            <span [class.principal]="i === indicePrincipal">
+              {{ i === indicePrincipal ? 'Principal' : 'Foto ' + (i + 1) }}
+            </span>
+          </div>
+        }
       </div>
-    </label>
+      @if (fotos.length > 1) {
+        <p class="ayuda-fotos">
+          Pulsa sobre una fotografía para establecerla como principal.
+        </p>
+      }
+
+    }
+
+    @if (errorFotos) {
+      <p class="error-fotos">{{ errorFotos }}</p>
+    }
 
     <div class="campo campo-nombre">
       <label for="nombre">Nombre del artículo</label>
@@ -111,9 +172,17 @@
       <input id="descripcion" type="text" [(ngModel)]="datos.descripcion" maxlength="500" placeholder="Describe la prenda, su estado, usos aproximados...">
     </div>
 
+    </fieldset>
+
+    @if (errorPublicacion) {
+      <p class="error-publicacion">
+        {{ errorPublicacion }}
+      </p>
+    }
+
     <div class="contenedor-publicar">
-      <button type="button" class="boton-publicar" routerLink="/tabs/publicado">
-        Publicar
+      <button type="button" class="boton-publicar" [disabled]="publicando" (click)="publicarPrenda()">
+        {{ publicando ? 'Publicando...' : 'Publicar' }}
       </button>
     </div>
   </div>

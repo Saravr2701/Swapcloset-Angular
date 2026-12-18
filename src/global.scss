@@ -67,3 +67,19 @@ ion-modal.aviso-registro::part(content) {
   height: fit-content;
   overflow: hidden;
 }
+
+ion-modal.aviso-publicado {
+  --width: 90%;
+  --max-width: 360px;
+  --height: fit-content;
+  --min-height: 0;
+  --border-radius: 24px;
+  --background: var(--ion-color-fondo-categorias);
+  --backdrop-opacity: 0.5;
+  --box-shadow: 0 8px 30px rgba(0, 0, 0, 0.15);
+}
+
+ion-modal.aviso-publicado::part(content) {
+  height: fit-content;
+  overflow: hidden;
+}
