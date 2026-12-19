@@ -1,61 +1,69 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, inject, signal } from '@angular/core';
 import { CommonModule, Location } from '@angular/common';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { IonContent, IonIcon } from '@ionic/angular';
-import { PERFILESUSUARIOS } from '../../datos/perfilesusuarios';
 import { addIcons } from 'ionicons';
-import {arrowBackOutline, locationOutline, star} from 'ionicons/icons';
+import { arrowBackOutline, locationOutline, star } from 'ionicons/icons';
 import { HeaderComponent } from '../../componentes/header/header.component';
-import {CATALOGO_PRENDAS, Prenda} from '../../datos/catalogoprendas';
+import { DetallePrenda } from '../../modelos/detalle-prenda';
+import { PrendaService } from '../../servicios/prenda.service';
 
 @Component({
   selector: 'app-detalleprenda',
   templateUrl: './detalleprenda.page.html',
   styleUrls: ['./detalleprenda.page.scss'],
   standalone: true,
-  imports: [CommonModule, RouterLink, IonContent, IonIcon, HeaderComponent]})
-export class DetalleprendaPage implements OnInit {
+  imports: [CommonModule, RouterLink, IonContent, IonIcon, HeaderComponent]
+})
+export class DetalleprendaPage {
 
-  prenda?: Prenda;
-  mensajeSolicitud = false;
-  imagenVendedor = '';
+  private prendaService = inject(PrendaService);
+  private route = inject(ActivatedRoute);
+  private location = inject(Location);
+  private router = inject(Router);
+
+  prenda = signal<DetallePrenda | null>(null);
   indiceFoto = 0;
+  cargando = signal(true);
+  errorDetalle = signal('');
 
-  constructor(private route: ActivatedRoute,private location: Location,private router: Router) {
-    addIcons({arrowBackOutline, locationOutline, star});
+  constructor() {
+    addIcons({ arrowBackOutline, locationOutline, star });
   }
 
-  ngOnInit() {
-    const id = this.route.snapshot.paramMap.get('id');
+  ionViewWillEnter() {
+    this.cargarPrenda();
+  }
 
-    this.prenda = CATALOGO_PRENDAS.find(
-      articulo => articulo.id === id
-    );
+  cargarPrenda() {
+    const id = Number(this.route.snapshot.paramMap.get('id'));
 
-    if (this.prenda) {
-      const vendedor = PERFILESUSUARIOS.find(
-        usuario => usuario.nombre === this.prenda?.propietario.nombre
-      );
-      this.imagenVendedor = vendedor?.imagen || '';
-    }
-
+    this.prenda.set(null);
+    this.cargando.set(true);
+    this.errorDetalle.set('');
     this.indiceFoto = 0;
-  }
-  //Creamos un getter en el cual si no hay prendas sale directamente y sino devuelve el array de fotos
-  get fotosPrenda(): string[] {
-    if (!this.prenda) {
-      return [];
-    }
-    return this.prenda.imagen;
+
+    this.prendaService.obtener(id).subscribe({
+      next: (prenda) => {
+        this.prenda.set(prenda);
+        this.cargando.set(false);
+      },
+      error: () => {
+        this.errorDetalle.set('No se ha podido cargar la prenda');
+        this.cargando.set(false);
+      }
+    });
   }
 
-  //metodo que sirve para cambiar la foto que se ve de una prenda
+  get fotosPrenda(): string[] {
+    return this.prenda()?.fotos ?? [];
+  }
+
   cambiarFoto(direccion: number) {
     const total = this.fotosPrenda.length;
 
     if (total === 0) return;
 
-    //esta cuenta es para que cuando se llegue al final de las fotos vuelva al principio y viceversa
     this.indiceFoto = (this.indiceFoto + direccion + total) % total;
   }
 
@@ -64,42 +72,55 @@ export class DetalleprendaPage implements OnInit {
   }
 
   get marca(): string {
-    const subtitulo = this.prenda?.subtitulo ?? '';
-
-    return subtitulo.includes(' - ')
-      ? subtitulo.split(' - ').pop() ?? ''
-      : subtitulo;
+    return this.prenda()?.marca || 'No indicada';
   }
 
   get talla(): string {
-    if (this.prenda?.talla) {
-      return this.prenda.talla;
+    return this.prenda()?.talla || 'No indicada';
+  }
+
+  get tipoAnuncio(): string {
+    if (this.prenda()?.permiteIntercambio && this.prenda()?.permitePrestamo) {
+      return 'Préstamo e intercambio';
     }
 
-    const subtitulo = this.prenda?.subtitulo ?? '';
+    if (this.prenda()?.permitePrestamo) {
+      return 'Préstamo';
+    }
 
-    return subtitulo.includes(' - ')
-      ? subtitulo.split(' - ')[0]
-      : 'No indicada';
+    if (this.prenda()?.permiteIntercambio) {
+      return 'Intercambio';
+    }
+
+    return '';
   }
 
   volver() {
     this.location.back();
   }
 
-  mostrarAviso() {
-    this.mensajeSolicitud = true;
+  abrirPerfil(idUsuario: number) {
+    this.router.navigate(['/tabs/perfilusuarios', idUsuario]);
   }
 
-  abrirPerfil(nombre?: string) {
-    if (!nombre) return;
+  colores: Record<string, string> = {
+    SIN_COLOR_ESPECIFICADO: 'Sin especificar',
+    VARIOS_COLORES: 'Varios colores',
+    ROSA: 'Rosa',
+    ROJO: 'Rojo',
+    BLANCO: 'Blanco',
+    NEGRO: 'Negro',
+    AZUL: 'Azul',
+    MORADO: 'Morado',
+    MARRON: 'Marrón',
+    BEIGE: 'Beige',
+    NARANJA: 'Naranja'
+  };
 
-    this.router.navigate(['/tabs/perfilusuarios', nombre]);
-  }
-
-  get perfilVendedor() {
-    return PERFILESUSUARIOS.find(
-      usuario => usuario.nombre === this.prenda?.propietario.nombre
-    );
-  }
+  condiciones: Record<string, string> = {
+    NUEVA: 'Nueva',
+    COMO_NUEVA: 'Como nueva',
+    BUEN_ESTADO: 'Buen estado',
+    USADO: 'Usado'
+  };
 }

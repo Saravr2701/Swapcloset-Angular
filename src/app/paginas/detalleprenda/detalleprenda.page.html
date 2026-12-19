@@ -2,34 +2,32 @@
 
 <ion-content class="contenido-detalle">
 
-  @if (prenda; as articulo) {
+  @if (prenda(); as articulo) {
     <main class="detalle-prenda">
-      <button type="button" class="datos-vendedor" (click)="abrirPerfil(articulo.propietario.nombre)">
+      <button type="button" class="datos-vendedor"
+              (click)="abrirPerfil(articulo.usuario.idUsuario)">
+
         <div class="avatar-vendedor">
-          @if (perfilVendedor?.imagen; as foto) {
-            <img [src]="foto" [alt]="articulo.propietario.nombre">
-          } @else {
-            {{ articulo.propietario.iniciales }}
-          }
+          {{ articulo.usuario.nombreUsuario.slice(0, 2).toUpperCase() }}
         </div>
 
         <div class="vendedor-textos">
           <div class="nombre-vendedor">
-            {{ articulo.propietario.nombre }}
+            {{ articulo.usuario.nombreUsuario }}
           </div>
 
           <div class="ubicacion-vendedor">
-            {{ articulo.propietario.ubicacion || 'Ubicación no indicada' }}
+            {{ articulo.usuario.ubicacion || 'Ubicación no indicada' }}
           </div>
         </div>
 
-        @if (articulo.propietario.valoracion !== undefined) {
+        @if (articulo.usuario.reputacion !== null) {
           <div class="valoracion-vendedor">
             <ion-icon name="star"></ion-icon>
 
             <span>
-              {{ articulo.propietario.valoracion }}
-              ({{ articulo.propietario.resenas }} reseñas)
+              {{ articulo.usuario.reputacion }}
+              ({{ articulo.usuario.numeroResenas }} reseñas)
             </span>
           </div>
         }
@@ -101,18 +99,16 @@
 
         <section class="otros-detalles">
 
-          <h2>
-            Duración del
-            {{ articulo.etiqueta === 'Préstamo'
-            ? 'préstamo'
-            : 'intercambio' }}:
-          </h2>
+          <h2>Tipo de anuncio:</h2>
 
-          <p>
-            {{ articulo.duracion }}
-          </p>
+          <p>{{ tipoAnuncio }}</p>
 
           <div class="especificaciones">
+
+            <p>
+              <strong>Categoría:</strong>
+              {{ articulo.categoria }}
+            </p>
 
             <p>
               <strong>Talla:</strong>
@@ -121,22 +117,26 @@
 
             <p>
               <strong>Color:</strong>
-              {{ articulo.color || 'No indicado' }}
+              {{ colores[articulo.color] || 'No indicado' }}
             </p>
 
             <p>
-              <strong>Estado del producto:</strong>
-              {{ articulo.estado || 'No indicado' }}
-            </p>
+              <strong>Estado:</strong>
+              {{ condiciones[articulo.condicion] || 'No indicada' }}            </p>
           </div>
         </section>
       </div>
 
       <button
         class="boton-intercambiar"
-        [routerLink]="['/tabs/solicitarprenda', articulo.id]">
+        [routerLink]="['/tabs/solicitarprenda', articulo.idPrenda]">
         Solicitar
       </button>
     </main>
+
+  } @else if (cargando()) {
+    <p>Cargando prenda...</p>
+  } @else if (errorDetalle()) {
+    <p>{{ errorDetalle() }}</p>
   }
 </ion-content>

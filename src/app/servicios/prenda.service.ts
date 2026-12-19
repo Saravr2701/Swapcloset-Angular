@@ -5,6 +5,7 @@ import { environment } from '../../environments/environment';
 import { PrendaTarjeta } from '../modelos/prenda-tarjeta';
 import { Pagina } from '../modelos/pagina';
 import { CrearPrenda } from '../modelos/crear-prenda';
+import { DetallePrenda } from '../modelos/detalle-prenda';
 
 @Injectable({ providedIn: 'root' })
 export class PrendaService {
@@ -41,5 +42,9 @@ export class PrendaService {
       `${this.url}/${idPrenda}/publicarPrenda`,
       null
     );
+  }
+
+  obtener(id: number): Observable<DetallePrenda> {
+    return this.http.get<DetallePrenda>(`${this.url}/${id}`);
   }
 }
