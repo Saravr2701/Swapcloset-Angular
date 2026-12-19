@@ -8,4 +8,5 @@ export interface CrearPrenda {
   permitePrestamo: boolean;
   color: string;
   idCategoria: number;
+  idEstilo: number;
 }

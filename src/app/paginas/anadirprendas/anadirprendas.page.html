@@ -87,39 +87,57 @@
       <input id="nombre" type="text" [(ngModel)]="datos.titulo" maxlength="100" placeholder="Ej: Pantalón vaquero de campana">
     </div>
 
-    <div class="campos-fila">
-      <div class="campo">
-        <label>Talla</label>
+      <div class="campos-fila campos-dobles">
+        <div class="campo">
+          <label>Talla</label>
 
-        <app-desplegable
-          [opciones]="tallas"
-          [valor]="datos.talla"
-          (valorChange)="datos.talla = $event.toString()">
-        </app-desplegable>
+          <app-desplegable
+            [opciones]="tallas"
+            [valor]="datos.talla"
+            (valorChange)="datos.talla = $event.toString()">
+          </app-desplegable>
+        </div>
+
+        <div class="campo">
+          <label>Categoría</label>
+
+          <app-desplegable
+            [opciones]="opcionesCategorias"
+            [valor]="datos.idCategoria"
+            (valorChange)="datos.idCategoria = +$event">
+          </app-desplegable>
+
+          @if (errorCategorias) {
+            <p>{{ errorCategorias }}</p>
+          }
+        </div>
       </div>
 
-      <div class="campo">
-        <label>Categoría</label>
+      <div class="campos-fila campos-dobles">
+        <div class="campo">
+          <label>Marca</label>
 
-        <app-desplegable [opciones]="opcionesCategorias" [valor]="datos.idCategoria" (valorChange)="datos.idCategoria = +$event">
-        </app-desplegable>
+          <app-desplegable
+            [opciones]="marcas"
+            [valor]="datos.marca"
+            (valorChange)="datos.marca = $event.toString()">
+          </app-desplegable>
+        </div>
 
-        @if (errorCategorias) {
-          <p>{{ errorCategorias }}</p>
-        }
+        <div class="campo">
+          <label>Estilo</label>
+
+          <app-desplegable
+            [opciones]="opcionesEstilos"
+            [valor]="datos.idEstilo"
+            (valorChange)="datos.idEstilo = +$event">
+          </app-desplegable>
+
+          @if (errorEstilos) {
+            <p>{{ errorEstilos }}</p>
+          }
+        </div>
       </div>
-
-      <div class="campo">
-        <label>Marca</label>
-
-        <app-desplegable
-          [opciones]="marcas"
-          [valor]="datos.marca"
-          (valorChange)="datos.marca = $event.toString()">
-        </app-desplegable>
-      </div>
-
-    </div>
 
     <div class="campos-fila campos-dobles">
       <div class="campo">

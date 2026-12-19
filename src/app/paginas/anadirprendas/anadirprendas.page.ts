@@ -13,6 +13,8 @@ import { CategoriaService } from '../../servicios/categoria.service';
 import { DesplegableComponent } from '../../componentes/desplegable/desplegable.component';
 import { firstValueFrom } from 'rxjs';
 import { PublicadoComponent } from '../../componentes/publicado/publicado.component';
+import { Estilo } from '../../modelos/estilo';
+import { EstiloService } from '../../servicios/estilo.service';
 
 @Component({
   selector: 'app-anadirprendas',
@@ -25,14 +27,18 @@ import { PublicadoComponent } from '../../componentes/publicado/publicado.compon
     IonToolbar,
     CommonModule,
     FormsModule,
-    RouterLink,
     DesplegableComponent
   ]
 })
+
 export class AnadirprendasPage implements OnInit, OnDestroy {
   private prendaService = inject(PrendaService);
   private router = inject(Router);
   private modalController = inject(ModalController);
+  private estiloService = inject(EstiloService);
+
+  estilos: Estilo[] = [];
+  errorEstilos = '';
 
   //Creamos un array vacio para almacenar si la prenda será prestamo, intercambio o ambas
   tiposSeleccionados: string[] = [];
@@ -89,6 +95,7 @@ export class AnadirprendasPage implements OnInit, OnDestroy {
 
   ngOnInit() {
     this.cargarCategorias();
+    this.cargarEstilos();
   }
 
   ngOnDestroy() {
@@ -143,13 +150,21 @@ export class AnadirprendasPage implements OnInit, OnDestroy {
     permiteIntercambio: false,
     permitePrestamo: false,
     color: '',
-    idCategoria: 0
+    idCategoria: 0,
+    idEstilo: 0
   };
 
   get opcionesCategorias() {
     return this.categorias.map(categoria => ({
       valor: categoria.idCategoria,
       nombre: categoria.nombre
+    }));
+  }
+
+  get opcionesEstilos() {
+    return this.estilos.map(estilo => ({
+      valor: estilo.idEstilo,
+      nombre: estilo.nombre
     }));
   }
 
@@ -255,6 +270,11 @@ export class AnadirprendasPage implements OnInit, OnDestroy {
       return false;
     }
 
+    if (this.datos.idEstilo <= 0) {
+      this.errorPublicacion = 'Selecciona un estilo';
+      return false;
+    }
+
     return true;
   }
 
@@ -318,7 +338,8 @@ export class AnadirprendasPage implements OnInit, OnDestroy {
       permiteIntercambio: false,
       permitePrestamo: false,
       color: '',
-      idCategoria: 0
+      idCategoria: 0,
+      idEstilo: 0
     };
 
     this.tiposSeleccionados = [];
@@ -352,5 +373,18 @@ export class AnadirprendasPage implements OnInit, OnDestroy {
     if (role === 'inicio') {
       await this.router.navigate(['/tabs/iniciotodo']);
     }
+  }
+
+  cargarEstilos() {
+    this.errorEstilos = '';
+
+    this.estiloService.listarEstilos().subscribe({
+      next: (estilos) => {
+        this.estilos = estilos;
+      },
+      error: () => {
+        this.errorEstilos = 'No se han podido cargar los estilos';
+      }
+    });
   }
 }
