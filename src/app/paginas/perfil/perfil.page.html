@@ -16,21 +16,30 @@
 </ion-header>
 
 <ion-content [fullscreen]="true" class="contenido-perfil">
+  @if (datosPerfil(); as perfil) {
   <div class="perfil">
     <div class="informacion-usuario">
-      <img [src]="datosPerfil.imagen" [alt]="datosPerfil.nombre" class="foto-perfil">
-      <h2>{{ datosPerfil.nombre }}</h2>
+      <div class="foto-perfil avatar-perfil">
+        {{ perfil.nombre.slice(0, 2).toUpperCase() }}
+      </div>
+
+      <h2>{{ perfil.nombre }}</h2>
+
       <div class="ubicacion">
         <ion-icon name="location-outline"></ion-icon>
-        <span>{{ datosPerfil.ubicacion }}</span>
+        <span>{{ perfil.ubicacion || 'Ubicación no indicada' }}</span>
       </div>
 
       <div class="valoracion">
-        <ion-icon name="star"></ion-icon>
-        <span>{{ datosPerfil.valoracion }}</span>
-        <span class="resenas">
-          ({{ datosPerfil.resenas }} reseñas)
-        </span>
+        @if (perfil.reputacion !== null) {
+          <ion-icon name="star"></ion-icon>
+          <span>{{ perfil.reputacion }}</span>
+          <span class="resenas">
+        ({{ perfil.numeroResenas }} reseñas)
+      </span>
+        } @else {
+          <span>Sin valoraciones</span>
+        }
       </div>
     </div>
 
@@ -39,8 +48,7 @@
         <h3>Estilos favoritos</h3>
 
         <div class="lista-estilos">
-          @for (estilo of datosPerfil.estilosFavoritos; track estilo) {
-            <span>
+          @for (estilo of perfil.estilos; track estilo) {            <span>
               @if (editandoEstilos) {
                 <button type="button" class="quitar-estilo" [attr.aria-label]="'Quitar ' + estilo">
                   −
@@ -70,29 +78,60 @@
         <h3>Tallas</h3>
 
         <div class="caja-tallas">
-          @for (talla of datosPerfil.tallas; track $index) {
 
-            @if (editandoTallas) {
-              <input
-                type="text"
-                [value]="talla"
-                [attr.aria-label]="'Editar talla ' + ($index + 1)">
-            } @else {
+          @if (editandoTallas) {
+
+            <fieldset class="edicion-tallas" [disabled]="guardandoTallas()">
+
+              <div class="campo-talla">
+                <label>Zapatos</label>
+
+                <app-desplegable
+                  [opciones]="opcionesZapatos"
+                  [valor]="tallasEdicion.tallaZapatos"
+                  (valorChange)="tallasEdicion.tallaZapatos = $event.toString()">
+                </app-desplegable>
+              </div>
+
+              <div class="campo-talla">
+                <label>Parte superior</label>
+
+                <app-desplegable
+                  [opciones]="opcionesCamiseta"
+                  [valor]="tallasEdicion.tallaCamiseta"
+                  (valorChange)="tallasEdicion.tallaCamiseta = $event.toString()">
+                </app-desplegable>
+              </div>
+
+              <div class="campo-talla">
+                <label>Parte inferior</label>
+
+                <app-desplegable
+                  [opciones]="opcionesPantalon"
+                  [valor]="tallasEdicion.tallaPantalon"
+                  (valorChange)="tallasEdicion.tallaPantalon = $event.toString()">
+                </app-desplegable>
+              </div>
+
+            </fieldset>
+
+          } @else {
+            @for (talla of tallasPerfil; track $index) {
               <p>{{ talla }}</p>
             }
-
           }
         </div>
 
+        @if (errorTallas()) {
+          <p>{{ errorTallas() }}</p>
+        }
+
         @if (editandoTallas) {
-          <button type="button" class="boton-editar-perfil" (click)="editandoTallas = false">
-            Aplicar cambios
+          <button type="button" class="boton-editar-perfil" [disabled]="guardandoTallas()" (click)="guardarTallas()">
+            {{ guardandoTallas() ? 'Guardando...' : 'Aplicar cambios' }}
           </button>
         } @else {
-          <button
-            type="button"
-            class="boton-editar-perfil"
-            (click)="editandoTallas = true">
+          <button type="button" class="boton-editar-perfil" (click)="modificarTallas()">
             Modificar tallas
           </button>
         }
@@ -229,4 +268,10 @@
       </div>
     </div>
   </div>
+  } @else if (cargando()) {
+    <p>Cargando perfil...</p>
+  } @else if (errorPerfil()) {
+    <p>{{ errorPerfil() }}</p>
+    <button (click)="cargarPerfil()">Reintentar</button>
+  }
 </ion-content>

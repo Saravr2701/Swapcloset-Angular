@@ -1,13 +1,15 @@
 
-import { Component, OnInit } from '@angular/core';
+import {Component, inject, OnInit, signal} from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { IonContent } from '@ionic/angular';
+import {IonContent, IonSpinner} from '@ionic/angular';
 
 import { TarjetasprendasComponent } from '../../componentes/tarjetasprendas/tarjetasprendas.component';
 import { HeaderComponent } from '../../componentes/header/header.component';
 
 import { CATALOGO_PRENDAS } from '../../datos/catalogoprendas';
+import {PrendaService} from "../../servicios/prenda.service";
+import {PrendaTarjeta} from "../../modelos/prenda-tarjeta";
 
 @Component({
   selector: 'app-iniciodeportivo',
@@ -19,21 +21,32 @@ import { CATALOGO_PRENDAS } from '../../datos/catalogoprendas';
     CommonModule,
     FormsModule,
     TarjetasprendasComponent,
-    HeaderComponent
+    HeaderComponent,
+    IonSpinner
   ]
 })
-export class IniciodeportivoPage implements OnInit {
+export class IniciodeportivoPage {
+  private prendaService = inject(PrendaService);
 
-  prendas = CATALOGO_PRENDAS.filter(
-    prenda => prenda.categorias.includes('deportivo')
-  );
+  prendas = signal<PrendaTarjeta[]>([]);
+  cargando = signal(true);
+  error = signal('');
 
-  constructor() {}
+  ionViewWillEnter() {this.cargar();}
 
-  ngOnInit() {}
+  cargar() {
+    this.cargando.set(true);
+    this.error.set('');
 
-  limpiar() {
-    console.log('Limpiando filtros...');
+    this.prendaService.listar({ idEstilo: 4 }).subscribe({
+      next: pagina => {
+        this.prendas.set(pagina.content);
+        this.cargando.set(false);
+      },
+      error: () => {
+        this.error.set('No se han podido cargar las prendas');
+        this.cargando.set(false);
+      }
+    });
   }
-
 }

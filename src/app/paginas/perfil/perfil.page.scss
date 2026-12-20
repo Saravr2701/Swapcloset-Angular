@@ -508,3 +508,35 @@
   line-height: 1;
   cursor: pointer;
 }
+
+.avatar-perfil {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background-color: var(--ion-color-fondo-tarjetas);
+  color: var(--ion-color-texto-tarjetas);
+  font-size: 30px;
+}
+
+.edicion-tallas {
+  border: none;
+  padding: 0;
+  margin: 0;
+  min-width: 0;
+}
+
+.campo-talla {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-bottom: 10px;
+
+  label {
+    font-size: 13px;
+    color: var(--ion-color-texto-tarjetas);
+  }
+}
+
+.campo-talla:last-child {
+  margin-bottom: 0;
+}

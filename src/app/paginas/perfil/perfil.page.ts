@@ -1,12 +1,13 @@
-import { Component } from '@angular/core';
+import { Component, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import { Router } from '@angular/router';
 import { MIS_PRENDAS } from '../../datos/misprendas';
-
+import { Perfil } from '../../modelos/perfil';
+import { PerfilService } from '../../servicios/perfil.service';
 import {IonContent, IonHeader, IonToolbar, IonIcon, IonButton} from '@ionic/angular';
-
 import { addIcons } from 'ionicons';
+import { DesplegableComponent } from '../../componentes/desplegable/desplegable.component';
 import {locationOutline, star, settingsOutline, notificationsOutline} from 'ionicons/icons';
 
 @Component({
@@ -22,6 +23,7 @@ import {locationOutline, star, settingsOutline, notificationsOutline} from 'ioni
     IonToolbar,
     IonIcon,
     IonButton,
+    DesplegableComponent
   ]
 })
 
@@ -31,15 +33,38 @@ export class PerfilPage {
   editandoEstilos = false;
   editandoTallas = false;
 
-  datosPerfil = {
-    nombre: 'Mariana L.',
-    imagen: 'assets/mariana.jpg',
-    ubicacion: 'Calle Calatrava, Sevilla',
-    valoracion: 4.8,
-    resenas: 24,
-    estilosFavoritos: ['Accesorios', 'Casual', 'Zapatos', 'Streetwear'],
-    tallas: ['Altura - 1,61', 'Zapatos - 38/39', 'Parte superior - S', 'Parte inferior - 40/M']
+  guardandoTallas = signal(false);
+  errorTallas = signal('');
+
+  tallasEdicion = {
+    tallaZapatos: '',
+    tallaPantalon: '',
+    tallaCamiseta: ''
   };
+
+  opcionesZapatos = [35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46]
+    .map(talla => ({
+      valor: `T${talla}`,
+      nombre: talla.toString()
+    }));
+
+  opcionesPantalon = [34, 36, 38, 40, 42, 44, 46, 48, 50]
+    .map(talla => ({
+      valor: `T${talla}`,
+      nombre: talla.toString()
+    }));
+
+  opcionesCamiseta = ['XS', 'S', 'M', 'L', 'XL', 'XXL']
+    .map(talla => ({
+      valor: talla,
+      nombre: talla
+    }));
+
+  private perfilService = inject(PerfilService);
+
+  datosPerfil = signal<Perfil | null>(null);
+  cargando = signal(true);
+  errorPerfil = signal('');
 
   tusPrendas = MIS_PRENDAS;
 
@@ -82,5 +107,78 @@ export class PerfilPage {
     } else {
       prenda.recordatorio = true;
     }
+  }
+
+  ionViewWillEnter() {
+    this.cargarPerfil();
+  }
+
+  cargarPerfil() {
+    this.cargando.set(true);
+    this.errorPerfil.set('');
+    this.datosPerfil.set(null);
+
+    this.perfilService.obtenerMiPerfil().subscribe({
+      next: perfil => {
+        this.datosPerfil.set(perfil);
+        this.cargando.set(false);
+      },
+      error: () => {
+        this.errorPerfil.set('No se ha podido cargar el perfil');
+        this.cargando.set(false);
+      }
+    });
+  }
+
+  get tallasPerfil(): string[] {
+    const perfil = this.datosPerfil();
+
+    if (!perfil) {
+      return [];
+    }
+
+    return [
+      `Zapatos - ${perfil.tallaZapatos}`,
+      `Parte superior - ${perfil.tallaCamiseta}`,
+      `Parte inferior - ${perfil.tallaPantalon}`
+    ];
+  }
+
+  modificarTallas() {
+    const perfil = this.datosPerfil();
+
+    if (!perfil) {
+      return;
+    }
+
+    this.tallasEdicion = {
+      tallaZapatos: `T${perfil.tallaZapatos}`,
+      tallaPantalon: `T${perfil.tallaPantalon}`,
+      tallaCamiseta: perfil.tallaCamiseta
+    };
+
+    this.errorTallas.set('');
+    this.editandoTallas = true;
+  }
+
+  guardarTallas() {
+    if (this.guardandoTallas()) {
+      return;
+    }
+
+    this.guardandoTallas.set(true);
+    this.errorTallas.set('');
+
+    this.perfilService.modificarMiPerfil(this.tallasEdicion).subscribe({
+      next: () => {
+        this.editandoTallas = false;
+        this.guardandoTallas.set(false);
+        this.cargarPerfil();
+      },
+      error: () => {
+        this.errorTallas.set('No se han podido guardar las tallas');
+        this.guardandoTallas.set(false);
+      }
+    });
   }
 }

@@ -1,9 +1,10 @@
 import { inject, Injectable } from '@angular/core';
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpParams } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { environment } from '../../environments/environment';
 import { PrendaTarjeta } from '../modelos/prenda-tarjeta';
 import { Pagina } from '../modelos/pagina';
+import { FiltroPrendas } from '../modelos/filtro-prendas';
 import { CrearPrenda } from '../modelos/crear-prenda';
 import { DetallePrenda } from '../modelos/detalle-prenda';
 
@@ -13,10 +14,16 @@ export class PrendaService {
   private http = inject(HttpClient);
   private url = `${environment.apiUrl}/prendas`;
 
-  listar(): Observable<Pagina<PrendaTarjeta>> {
-    return this.http.get<Pagina<PrendaTarjeta>>(
-      `${this.url}/prendasPaginadas`
-    );
+  listar(filtros: FiltroPrendas = {}): Observable<Pagina<PrendaTarjeta>> {
+    let params = new HttpParams();
+
+    for (const [clave, valor] of Object.entries(filtros)) {
+      if (valor !== undefined && valor !== null && valor !== '') {
+        params = params.set(clave, valor);
+      }
+    }
+
+    return this.http.get<Pagina<PrendaTarjeta>>(`${this.url}/prendasPaginadas`, { params });
   }
 
   crearPrenda(datos: CrearPrenda): Observable<number> {
