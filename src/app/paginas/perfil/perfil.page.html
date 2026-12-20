@@ -46,29 +46,40 @@
     <div class="detalles-perfil">
       <div class="estilos">
         <h3>Estilos favoritos</h3>
-
-        <div class="lista-estilos">
-          @for (estilo of perfil.estilos; track estilo) {            <span>
-              @if (editandoEstilos) {
-                <button type="button" class="quitar-estilo" [attr.aria-label]="'Quitar ' + estilo">
-                  −
+        @if (editandoEstilos) {
+          @if (cargandoEstilos()) {
+            <p>Cargando estilos...</p>
+          } @else {
+            <div class="lista-estilos">
+              @for (estilo of estilosDisponibles(); track estilo.idEstilo) {
+                <button type="button" class="opcion-estilo" [class.seleccionado]="estilosSeleccionados().includes(estilo.idEstilo)" [attr.aria-pressed]="estilosSeleccionados().includes(estilo.idEstilo)" [disabled]="guardandoEstilos()" (click)="estilosSeleccionados().includes(estilo.idEstilo)
+                  ? quitarEstilo(estilo.idEstilo)
+                  : anadirEstilo(estilo.idEstilo)">
+                  {{ estilo.nombre }}
                 </button>
               }
-              {{ estilo }}
-            </span>
+            </div>
+
+            <p class="contador-estilos">
+              {{ estilosSeleccionados().length }} de 5 estilos seleccionados
+            </p>
+
+            <button type="button" class="boton-editar-perfil" [disabled]="guardandoEstilos()" (click)="guardarEstilos()">
+              {{ guardandoEstilos() ? 'Guardando...' : 'Aplicar cambios' }}
+            </button>
           }
-        </div>
 
-        @if (editandoEstilos) {
-          <button type="button" class="boton-editar-perfil">
-            + Añadir estilos
-          </button>
-
-          <button type="button" class="boton-editar-perfil" (click)="editandoEstilos = false">
-            Aplicar cambios
-          </button>
+          @if (errorEstilos()) {
+            <p>{{ errorEstilos() }}</p>
+          }
         } @else {
-          <button type="button" class="boton-editar-perfil" (click)="editandoEstilos = true">
+          <div class="lista-estilos">
+            @for (estilo of perfil.estilos; track estilo) {
+              <span>{{ estilo }}</span>
+            }
+          </div>
+
+          <button type="button" class="boton-editar-perfil" (click)="modificarEstilos()">
             Modificar estilos
           </button>
         }

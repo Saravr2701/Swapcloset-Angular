@@ -9,6 +9,8 @@ import {IonContent, IonHeader, IonToolbar, IonIcon, IonButton} from '@ionic/angu
 import { addIcons } from 'ionicons';
 import { DesplegableComponent } from '../../componentes/desplegable/desplegable.component';
 import {locationOutline, star, settingsOutline, notificationsOutline} from 'ionicons/icons';
+import { Estilo } from '../../modelos/estilo';
+import { EstiloService } from '../../servicios/estilo.service';
 
 @Component({
   selector: 'app-perfil',
@@ -61,6 +63,7 @@ export class PerfilPage {
     }));
 
   private perfilService = inject(PerfilService);
+  private estiloService = inject(EstiloService);
 
   datosPerfil = signal<Perfil | null>(null);
   cargando = signal(true);
@@ -90,6 +93,13 @@ export class PerfilPage {
       recordatorio: false,
     }
   ];
+
+  estilosDisponibles = signal<Estilo[]>([]);
+  estilosSeleccionados = signal<number[]>([]);
+
+  cargandoEstilos = signal(false);
+  guardandoEstilos = signal(false);
+  errorEstilos = signal('');
 
   constructor(private router: Router) {
     addIcons({ locationOutline, star, settingsOutline, notificationsOutline });
@@ -178,6 +188,80 @@ export class PerfilPage {
       error: () => {
         this.errorTallas.set('No se han podido guardar las tallas');
         this.guardandoTallas.set(false);
+      }
+    });
+  }
+
+  modificarEstilos() {
+    const perfil = this.datosPerfil();
+
+    if (!perfil) {
+      return;
+    }
+
+    this.editandoEstilos = true;
+    this.cargandoEstilos.set(true);
+    this.errorEstilos.set('');
+
+    this.estiloService.listarEstilos().subscribe({
+      next: estilos => {
+        this.estilosDisponibles.set(estilos);
+
+        this.estilosSeleccionados.set(
+          estilos.filter(estilo => perfil.estilos.includes(estilo.nombre)).map(estilo => estilo.idEstilo)
+        );
+        this.cargandoEstilos.set(false);
+      },
+      error: () => {
+        this.errorEstilos.set('No se han podido cargar los estilos');
+        this.cargandoEstilos.set(false);
+      }
+    });
+  }
+
+  anadirEstilo(idEstilo: number) {
+    if (this.estilosSeleccionados().includes(idEstilo)) {
+      return;
+    }
+
+    if (this.estilosSeleccionados().length >= 5) {
+      this.errorEstilos.set('Puedes seleccionar un máximo de 5 estilos');
+      return;
+    }
+
+    this.estilosSeleccionados.update(estilos => [...estilos, idEstilo]);
+    this.errorEstilos.set('');
+  }
+
+  quitarEstilo(idEstilo: number) {
+    this.estilosSeleccionados.update(estilos => estilos.filter(id => id !== idEstilo));
+    this.errorEstilos.set('');
+  }
+
+  guardarEstilos() {
+    if (this.guardandoEstilos() || this.cargandoEstilos()) {
+      return;
+    }
+
+    if (this.estilosSeleccionados().length === 0) {
+      this.errorEstilos.set('Debes seleccionar al menos un estilo');
+      return;
+    }
+
+    this.guardandoEstilos.set(true);
+    this.errorEstilos.set('');
+
+    this.perfilService.modificarMiPerfil({
+      idEstilos: this.estilosSeleccionados()
+    }).subscribe({
+      next: () => {
+        this.editandoEstilos = false;
+        this.guardandoEstilos.set(false);
+        this.cargarPerfil();
+      },
+      error: () => {
+        this.errorEstilos.set('No se han podido guardar los estilos');
+        this.guardandoEstilos.set(false);
       }
     });
   }

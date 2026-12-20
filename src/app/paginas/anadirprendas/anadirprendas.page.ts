@@ -59,13 +59,41 @@ export class AnadirprendasPage implements OnInit, OnDestroy {
     addIcons({ imageOutline, closeOutline });
   }
 
-  tallas = [
-    { valor: 'XS', nombre: 'XS' },
-    { valor: 'S', nombre: 'S' },
-    { valor: 'M', nombre: 'M' },
-    { valor: 'L', nombre: 'L' },
-    { valor: 'XL', nombre: 'XL' }
-  ];
+  get tallas() {
+    const categoria = this.categorias.find(
+      c => c.idCategoria === this.datos.idCategoria
+    )?.nombre;
+
+    let valores: string[] = [];
+
+    switch (categoria) {
+
+      case 'Zapatos':
+      case 'Calzado':
+        valores = ['35', '36', '37', '38', '39', '40', '41', '42', '43', '44', '45', '46'];
+        break;
+
+      case 'Pantalones':
+      case 'Faldas':
+      case 'Vestidos':
+        valores = ['34', '36', '38', '40', '42', '44', '46', '48', '50', 'XS', 'S', 'M', 'L', 'XL', 'XXL'];
+        break;
+
+      case 'Accesorios':
+        return [{ valor: 'Única', nombre: 'Talla única' }];
+
+      case undefined:
+        return [];
+
+      default:
+        valores = ['XS', 'S', 'M', 'L', 'XL', 'XXL'];
+    }
+
+    return valores.map(talla => ({
+      valor: talla,
+      nombre: talla
+    }));
+  }
 
   marcas = [
     { valor: 'Zara', nombre: 'Zara' },
@@ -386,5 +414,12 @@ export class AnadirprendasPage implements OnInit, OnDestroy {
         this.errorEstilos = 'No se han podido cargar los estilos';
       }
     });
+  }
+
+  seleccionarCategoria(idCategoria: number) {
+    if (this.datos.idCategoria !== idCategoria) {
+      this.datos.idCategoria = idCategoria;
+      this.datos.talla = '';
+    }
   }
 }

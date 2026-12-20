@@ -89,16 +89,6 @@
 
       <div class="campos-fila campos-dobles">
         <div class="campo">
-          <label>Talla</label>
-
-          <app-desplegable
-            [opciones]="tallas"
-            [valor]="datos.talla"
-            (valorChange)="datos.talla = $event.toString()">
-          </app-desplegable>
-        </div>
-
-        <div class="campo">
           <label>Categoría</label>
 
           <app-desplegable
@@ -111,6 +101,17 @@
             <p>{{ errorCategorias }}</p>
           }
         </div>
+
+        <div class="campos-fila campos-dobles">
+          <div class="campo">
+            <label>Talla</label>
+
+            <app-desplegable
+              [opciones]="tallas"
+              [valor]="datos.talla"
+              (valorChange)="datos.talla = $event.toString()">
+            </app-desplegable>
+          </div>
       </div>
 
       <div class="campos-fila campos-dobles">

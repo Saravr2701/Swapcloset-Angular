@@ -540,3 +540,30 @@
 .campo-talla:last-child {
   margin-bottom: 0;
 }
+
+.opcion-estilo {
+  background-color: var(--ion-color-fondo-tarjetas);
+  color: var(--ion-color-texto-tarjetas);
+  border: none;
+  border-radius: 20px;
+  padding: 4px 9px;
+  font-family: inherit;
+  font-size: 14px;
+  cursor: pointer;
+
+  &.seleccionado {
+    background-color: var(--app-acento);
+    color: #ffffff;
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--app-acento);
+    outline-offset: 2px;
+  }
+}
+
+.contador-estilos {
+  font-size: 11px;
+  color: var(--ion-color-texto-claro);
+  margin: 8px 0 4px;
+}
