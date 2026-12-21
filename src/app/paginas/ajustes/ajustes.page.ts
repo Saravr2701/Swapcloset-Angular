@@ -1,9 +1,8 @@
-import { Component } from '@angular/core';
+import { Component, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterLink } from '@angular/router';
-
+import { AuthService } from '../../servicios/auth.service';
 import {IonContent, IonHeader, IonToolbar, IonButton, IonToggle, ToggleCustomEvent, IonIcon, IonItem, IonList, IonLabel} from '@ionic/angular';
-
 import { addIcons } from 'ionicons';
 import { moonOutline, imagesOutline, informationCircleOutline, notificationsOutline, newspaperOutline } from 'ionicons/icons';
 
@@ -28,5 +27,11 @@ export class AjustesPage {
       this.oscuro
     );
     localStorage.setItem('modoOscuro', String(this.oscuro));
+  }
+
+  private authService = inject(AuthService);
+
+  get puedeGenerarInforme(): boolean {
+    return this.authService.puedeGenerarInforme();
   }
 }

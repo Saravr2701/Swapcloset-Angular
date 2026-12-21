@@ -29,4 +29,35 @@ export class AuthService {
   cerrarSesion() {
     localStorage.removeItem('token');
   }
+
+  obtenerRol(): string | null {
+    const token = this.token();
+
+    if (!token) {
+      return null;
+    }
+
+    try {
+      const contenido = token.split('.')[1]
+        .replace(/-/g, '+')
+        .replace(/_/g, '/');
+
+      const datos = JSON.parse(atob(contenido));
+
+      if (!datos.exp || datos.exp * 1000 <= Date.now()) {
+        return null;
+      }
+
+      return datos.rol ?? null;
+
+    } catch {
+      return null;
+    }
+  }
+
+  puedeGenerarInforme(): boolean {
+    const rol = this.obtenerRol();
+
+    return rol === 'ADMINISTRADOR' || rol === 'MODERADOR';
+  }
 }
