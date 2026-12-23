@@ -1,0 +1,78 @@
+:host {
+  display: block;
+  position: relative;
+  width: 100%;
+  height: fit-content;
+}
+
+.aviso {
+  background: var(--ion-color-fondo-categorias);
+  border-radius: 24px;
+  padding: 32px 24px 24px;
+  text-align: center;
+  color: var(--ion-color-texto-tarjetas);
+}
+
+.icono {
+  width: 65px;
+  height: 65px;
+  margin: 0 auto 20px;
+  border-radius: 50%;
+  color: var(--app-acento);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  ion-icon {
+    font-size: 36px;
+  }
+}
+
+h2 {
+  font-size: 25px;
+  margin: 0 0 16px;
+}
+
+p {
+  font-size: 15px;
+  line-height: 1.5;
+  margin: 0 0 24px;
+  color: var(--ion-color-texto-tarjetas);
+}
+
+.botones {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.botones button {
+  width: 100%;
+  min-height: 46px;
+  border-radius: 25px;
+  font-size: 16px;
+  font-family: inherit;
+  cursor: pointer;
+}
+
+.borrar {
+  background: var(--app-acento);
+  color: white;
+  border: none;
+}
+
+.cancelar {
+  background: transparent;
+  color: var(--app-acento);
+  border: 1.5px solid var(--app-acento);
+}
+
+button:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
+.error {
+  color: var(--ion-color-danger);
+  font-size: 14px;
+}

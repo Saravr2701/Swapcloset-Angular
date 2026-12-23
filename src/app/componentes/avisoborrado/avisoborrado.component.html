@@ -1,0 +1,25 @@
+<div class="aviso">
+  <div class="icono">
+    <ion-icon name="trash-outline"></ion-icon>
+  </div>
+
+  <h2>¿Borrar anuncio?</h2>
+  <p>
+    ¿Estás seguro de que quieres borrar este anuncio?
+    Dejará de estar disponible para los demás usuarios.
+  </p>
+
+  @if (errorBorrado) {
+    <p class="error" role="alert">{{ errorBorrado }}</p>
+  }
+
+  <div class="botones">
+    <button type="button" class="borrar" [disabled]="borrando" (click)="borrar()">
+      {{ borrando ? 'Borrando...' : 'Sí, borrar' }}
+    </button>
+
+    <button type="button" class="cancelar" [disabled]="borrando" (click)="cancelar()">
+      No, volver atrás
+    </button>
+  </div>
+</div>
