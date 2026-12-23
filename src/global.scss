@@ -68,7 +68,8 @@ ion-modal.aviso-registro::part(content) {
   overflow: hidden;
 }
 
-ion-modal.aviso-publicado {
+ion-modal.aviso-publicado,
+ion-modal.aviso-borrado {
   --width: 90%;
   --max-width: 360px;
   --height: fit-content;
@@ -79,7 +80,8 @@ ion-modal.aviso-publicado {
   --box-shadow: 0 8px 30px rgba(0, 0, 0, 0.15);
 }
 
-ion-modal.aviso-publicado::part(content) {
+  ion-modal.aviso-publicado::part(content),
+  ion-modal.aviso-borrado::part(content) {
   height: fit-content;
   overflow: hidden;
 }

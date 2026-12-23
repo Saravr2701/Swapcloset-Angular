@@ -54,4 +54,11 @@ export class PrendaService {
   obtener(id: number): Observable<DetallePrenda> {
     return this.http.get<DetallePrenda>(`${this.url}/${id}`);
   }
+
+  eliminarPrenda(idPrenda: number): Observable<void> {
+    return this.http.patch<void>(
+      `${this.url}/eliminarPrendaLogico/${idPrenda}`,
+      null
+    );
+  }
 }

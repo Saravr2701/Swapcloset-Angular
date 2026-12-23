@@ -183,3 +183,20 @@ ion-toolbar {
     }
   }
 }
+
+.boton-ajustes {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 12px;
+  border: none;
+  background-color: var(--ion-color-fondo-tarjetas);
+  color: var(--ion-color-iconos);
+  cursor: pointer;
+
+  ion-icon {
+    font-size: 23px;
+  }
+}

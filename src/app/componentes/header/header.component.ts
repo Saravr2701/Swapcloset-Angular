@@ -1,15 +1,11 @@
-import { Component } from '@angular/core';
+import { Component, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterLink, RouterLinkActive } from '@angular/router';
 import { SALDO } from '../../datos/saldo';
-import {
-  IonHeader,
-  IonToolbar,
-  IonIcon
-} from '@ionic/angular';
-
+import {IonHeader, IonToolbar, IonIcon} from '@ionic/angular';
+import { AuthService } from '../../servicios/auth.service';
 import { addIcons } from 'ionicons';
-import { searchOutline, optionsOutline } from 'ionicons/icons';
+import { searchOutline, optionsOutline, settingsOutline } from 'ionicons/icons';
 
 @Component({
   selector: 'app-header',
@@ -60,7 +56,12 @@ export class HeaderComponent {
   ];
 
   constructor() {
-    addIcons({ searchOutline, optionsOutline });
+    addIcons({ searchOutline, optionsOutline, settingsOutline });
   }
 
+  private authService = inject(AuthService);
+
+  get esAdministradorOModerador(): boolean {
+    return this.authService.esAdministradorOModerador();
+  }
 }

@@ -55,9 +55,13 @@ export class AuthService {
     }
   }
 
-  puedeGenerarInforme(): boolean {
+  esAdministradorOModerador(): boolean {
     const rol = this.obtenerRol();
 
     return rol === 'ADMINISTRADOR' || rol === 'MODERADOR';
+  }
+
+  puedeGenerarInforme(): boolean {
+    return this.esAdministradorOModerador();
   }
 }

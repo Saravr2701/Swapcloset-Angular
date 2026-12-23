@@ -10,7 +10,7 @@
   } @else {
     <div class="rejilla">
       @for (prenda of prendas(); track prenda.idPrenda) {
-        <app-tarjetasprendas [prenda]="prenda" />
+        <app-tarjetasprendas [prenda]="prenda" (prendaBorrada)="cargar()" />
       } @empty {
         <p>No hay prendas deportivas disponibles</p>
       }

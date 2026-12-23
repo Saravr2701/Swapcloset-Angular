@@ -5,7 +5,7 @@ import { addIcons } from 'ionicons';
 import { arrowBackOutline, personOutline } from 'ionicons/icons';
 import { Router } from '@angular/router';
 import { IonTabBar, IonTabs, IonTabButton, IonIcon, IonLabel } from '@ionic/angular';
-
+import { AuthService } from '../../servicios/auth.service';
 
 @Component({
   selector: 'app-barranav',
@@ -22,6 +22,12 @@ export class BarranavPage implements OnInit {
   }
 
   ngOnInit() {
+  }
+
+  private authService = inject(AuthService);
+
+  get esAdministradorOModerador(): boolean {
+    return this.authService.esAdministradorOModerador();
   }
 
 }

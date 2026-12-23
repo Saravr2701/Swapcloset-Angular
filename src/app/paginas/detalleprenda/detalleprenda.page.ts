@@ -7,6 +7,8 @@ import { arrowBackOutline, locationOutline, star } from 'ionicons/icons';
 import { HeaderComponent } from '../../componentes/header/header.component';
 import { DetallePrenda } from '../../modelos/detalle-prenda';
 import { PrendaService } from '../../servicios/prenda.service';
+import { AuthService } from '../../servicios/auth.service';
+import { AvisoborradoService } from '../../servicios/avisoborrado.service';
 
 @Component({
   selector: 'app-detalleprenda',
@@ -123,4 +125,25 @@ export class DetalleprendaPage {
     BUEN_ESTADO: 'Buen estado',
     USADO: 'Usado'
   };
+
+  private authService = inject(AuthService);
+  private avisoborradoService = inject(AvisoborradoService);
+
+  get esAdministradorOModerador(): boolean {
+    return this.authService.esAdministradorOModerador();
+  }
+
+  async borrarPrenda(idPrenda: number) {
+    if (!this.esAdministradorOModerador) {
+      return;
+    }
+
+    const borrada = await this.avisoborradoService.mostrarAviso(idPrenda);
+
+    if (borrada) {
+      this.router.navigate(['/tabs/iniciotodo'], {
+        replaceUrl: true
+      });
+    }
+  }
 }

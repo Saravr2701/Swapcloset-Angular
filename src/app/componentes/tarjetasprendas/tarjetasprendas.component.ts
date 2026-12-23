@@ -1,16 +1,20 @@
-import { Component, input, inject } from '@angular/core';
+import { Component, input, inject, output } from '@angular/core';
 import { Router } from '@angular/router';
 import { Prenda } from '../../datos/catalogoprendas';
 import { PrendaTarjeta } from '../../modelos/prenda-tarjeta';
 import { AuthService } from '../../servicios/auth.service';
 import { AvisoregistroService } from '../../servicios/avisoregistro.service';
+import { IonIcon } from '@ionic/angular';
+import { addIcons } from 'ionicons';
+import { trashOutline } from 'ionicons/icons';
+import { AvisoborradoService } from '../../servicios/avisoborrado.service';
 
 @Component({
   selector: 'app-tarjetasprendas',
   templateUrl: './tarjetasprendas.component.html',
   styleUrls: ['./tarjetasprendas.component.scss'],
   standalone: true,
-  imports: []
+  imports: [IonIcon]
 })
 export class TarjetasprendasComponent {
   private authService = inject(AuthService);
@@ -70,6 +74,32 @@ export class TarjetasprendasComponent {
       this.router.navigate(['/tabs/detalleprenda', this.obtenerId()]);
     } else {
       this.avisoregistroService.mostrarAviso();
+    }
+  }
+
+  private avisoborradoService = inject(AvisoborradoService);
+
+  prendaBorrada = output<void>();
+
+  constructor() {
+    addIcons({ trashOutline });
+  }
+
+  get puedeBorrar(): boolean {
+    return this.authService.esAdministradorOModerador() && 'idPrenda' in this.prenda();
+  }
+
+  async abrirAvisoBorrado() {
+    const prenda = this.prenda();
+
+    if (!this.puedeBorrar || !('idPrenda' in prenda)) {
+      return;
+    }
+
+    const borrada = await this.avisoborradoService.mostrarAviso(prenda.idPrenda);
+
+    if (borrada) {
+      this.prendaBorrada.emit();
     }
   }
 }

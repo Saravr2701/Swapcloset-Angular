@@ -19,3 +19,13 @@
     </p>
   </div>
 </a>
+
+@if (puedeBorrar) {
+  <button
+    type="button"
+    class="boton-borrar"
+    aria-label="Borrar anuncio"
+    (click)="abrirAvisoBorrado()">
+    <ion-icon name="trash-outline"></ion-icon>
+  </button>
+}

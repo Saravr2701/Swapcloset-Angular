@@ -2,7 +2,14 @@
   <ion-toolbar>
     <div class="cabecera">
       <h1>SwapCloset</h1>
-      <div class="saldo">{{ saldo.cantidad.toFixed(2) }}€</div>
+
+      @if (esAdministradorOModerador) {
+        <button type="button" class="boton-ajustes" routerLink="/tabs/ajustes" aria-label="Abrir ajustes">
+          <ion-icon name="settings-outline"></ion-icon>
+        </button>
+      } @else {
+        <div class="saldo">{{ saldo.cantidad.toFixed(2) }}€</div>
+      }
     </div>
 
     <div class="busqueda">
