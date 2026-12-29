@@ -294,3 +294,12 @@
   font-size: 11px;
   color: var(--ion-color-texto-tarjetas);
 }
+
+.boton-intercambiar.boton-borrar {
+  background-color: var(--ion-color-boton-rojo);
+  color: var(--ion-color-texto-boton-rojo);
+
+  &:hover {
+    background-color: var(--ion-color-boton-rojo);
+  }
+}

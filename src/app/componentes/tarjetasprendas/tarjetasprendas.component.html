@@ -3,7 +3,7 @@
     <img [src]="obtenerFoto()" [alt]="prenda().titulo">
 
     @if (obtenerEtiqueta()) {
-      <span class="intercambio">
+      <span class="intercambio" [class.etiqueta-moderacion]="puedeBorrar">
         {{ obtenerEtiqueta() }}
       </span>
     }
@@ -21,11 +21,9 @@
 </a>
 
 @if (puedeBorrar) {
-  <button
-    type="button"
-    class="boton-borrar"
-    aria-label="Borrar anuncio"
-    (click)="abrirAvisoBorrado()">
-    <ion-icon name="trash-outline"></ion-icon>
-  </button>
+  <div class="acciones-foto">
+    <button type="button" class="boton-borrar" aria-label="Borrar anuncio" (click)="abrirAvisoBorrado()">
+      <ion-icon name="trash-outline"></ion-icon>
+    </button>
+  </div>
 }

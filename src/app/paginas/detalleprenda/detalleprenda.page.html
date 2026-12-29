@@ -128,11 +128,15 @@
         </section>
       </div>
 
-      <button
-        class="boton-intercambiar"
-        [routerLink]="['/tabs/solicitarprenda', articulo.idPrenda]">
-        Solicitar
-      </button>
+      @if (esAdministradorOModerador) {
+        <button type="button" class="boton-intercambiar boton-borrar" (click)="borrarPrenda(articulo.idPrenda)">
+          Borrar
+        </button>
+      } @else {
+        <button type="button" class="boton-intercambiar" [routerLink]="['/tabs/solicitarprenda', articulo.idPrenda]">
+          Solicitar
+        </button>
+      }
     </main>
 
   } @else if (cargando()) {

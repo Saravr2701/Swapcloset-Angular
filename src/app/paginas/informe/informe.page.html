@@ -1,0 +1,88 @@
+<ion-header class="cabecera-informe">
+  <ion-toolbar>
+    <div class="cabecera">
+      <button type="button" class="boton-atras" routerLink="/tabs/ajustes" aria-label="Volver a ajustes">
+        <ion-icon name="arrow-back-outline"></ion-icon>
+      </button>
+      <h1>Informe de actividad</h1>
+    </div>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="contenido-informe">
+
+  <form class="formulario-informe" (ngSubmit)="generarInforme()">
+
+    <div class="fechas">
+      <div class="campo">
+        <label for="desde">Desde</label>
+        <input id="desde" type="date" name="desde" [(ngModel)]="desde">
+      </div>
+
+      <div class="campo">
+        <label for="hasta">Hasta</label>
+        <input id="hasta" type="date" name="hasta" [(ngModel)]="hasta">
+      </div>
+    </div>
+
+    <button
+      type="submit"
+      class="boton-generar"
+      [disabled]="cargando()">
+
+      {{ cargando() ? 'Generando...' : 'Generar informe' }}
+
+    </button>
+  </form>
+
+  @if (errorInforme()) {
+    <p class="mensaje-error">
+      {{ errorInforme() }}
+    </p>
+  }
+
+  @if (cargando()) {
+    <div class="cargando">
+      <ion-spinner name="crescent"></ion-spinner>
+    </div>
+  } @else if (consultado()) {
+
+    <h2>Resultados</h2>
+
+    @for (resultado of resultados();
+      track resultado.mes + '-' + resultado.categoria) {
+
+      <div class="tarjeta-informe">
+
+        <div class="cabecera-resultado">
+          <h3>{{ resultado.categoria }}</h3>
+          <span>{{ resultado.mes }}</span>
+        </div>
+
+        <div class="estadisticas">
+
+          <div class="estadistica">
+            <strong>{{ resultado.publicaciones }}</strong>
+            <span>Publicaciones</span>
+          </div>
+
+          <div class="estadistica">
+            <strong>{{ resultado.intercambios }}</strong>
+            <span>Intercambios</span>
+          </div>
+
+          <div class="estadistica">
+            <strong>{{ resultado.prestamos }}</strong>
+            <span>Préstamos</span>
+          </div>
+        </div>
+      </div>
+
+    } @empty {
+      <p class="sin-resultados">
+        No hay actividad registrada durante las fechas seleccionadas.
+      </p>
+    }
+  }
+
+</ion-content>

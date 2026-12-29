@@ -70,6 +70,11 @@ export const routes: Routes = [
         loadComponent: () => import('./paginas/ajustes/ajustes.page').then( m => m.AjustesPage)
       },
       {
+        path: 'informe',
+        canActivate: [authGuard],
+        loadComponent: () => import('./paginas/informe/informe.page').then(m => m.InformePage)
+      },
+      {
         path: 'recordatorios',
         canActivate: [authGuard],
         loadComponent: () => import('./paginas/recordatorios/recordatorios.page').then( m => m.RecordatoriosPage)
@@ -90,9 +95,7 @@ export const routes: Routes = [
       {
         path: 'detalleprenda/:id',
         canActivate: [authGuard],
-        loadComponent: () =>
-          import('./paginas/detalleprenda/detalleprenda.page')
-            .then(m => m.DetalleprendaPage)
+        loadComponent: () => import('./paginas/detalleprenda/detalleprenda.page').then(m => m.DetalleprendaPage)
       },
       {
         path: 'solicitarprenda/:id',

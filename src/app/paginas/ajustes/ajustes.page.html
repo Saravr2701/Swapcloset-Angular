@@ -30,7 +30,9 @@
         <ion-label>Créditos de las fotografías</ion-label>
       </ion-item>
       @if (puedeGenerarInforme) {
-        <ion-item [button]="true" [detail]="true">
+        <ion-item [button]="true" [detail]="true"
+          routerLink="/tabs/informe">
+
           <ion-icon slot="start" name="images-outline"></ion-icon>
           <ion-label>Generar informe</ion-label>
         </ion-item>
